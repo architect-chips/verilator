@@ -83,6 +83,34 @@ class DynArr;  // dynamic array solved before a scalar
   }
 endclass
 
+class ResizedArrays;
+  int unsigned length;
+  int unsigned base_value;
+  rand int unsigned dynamic_values[];
+  rand int unsigned queue_values[$];
+  rand int unsigned total;
+  constraint c {
+    dynamic_values.size() == length;
+    queue_values.size() == length;
+    foreach (dynamic_values[i]) dynamic_values[i] == base_value + i;
+    foreach (queue_values[i]) queue_values[i] == base_value + 8 + i;
+    total == dynamic_values.sum() + queue_values.sum();
+  }
+  function void check_result();
+    `checkd(dynamic_values.size(), length);
+    `checkd(queue_values.size(), length);
+    foreach (dynamic_values[i]) begin
+      `checkd(dynamic_values[i], base_value + i);
+      `checkd(queue_values[i], base_value + 8 + i);
+    end
+    `checkd(total, length * (2 * base_value + 8) + length * (length - 1));
+  endfunction
+endclass
+
+class ResizedArraysPhased extends ResizedArrays;
+  constraint c_order {solve dynamic_values, queue_values before total;}
+endclass
+
 // Explicit container sizes are valid on either side of solve...before.
 class Issue9092;
   rand int unsigned n;
@@ -297,6 +325,8 @@ module t;
   Que oq;
   ScFirst osf;
   DynArr odn;
+  ResizedArrays resized;
+  ResizedArraysPhased resized_phased;
   int ok;
   initial begin
     o1 = new;
@@ -306,6 +336,8 @@ module t;
     oq = new;
     osf = new;
     odn = new;
+    resized = new;
+    resized_phased = new;
     for (int i = 0; i < 10; ++i) begin
       ok = o1.randomize();
       `checkd(ok, 1);
@@ -339,6 +371,19 @@ module t;
       `checkd(ok, 1);
       `checkd(odn.d.size(), 3);
       `checkd(odn.s, odn.d[0] + odn.d[1] + odn.d[2]);
+
+      resized.length = 1 + ((i * 3) % 5);
+      resized.base_value = 7 + i;
+      resized_phased.length = resized.length;
+      resized_phased.base_value = resized.base_value;
+      repeat (3) begin
+        ok = resized.randomize();
+        `checkd(ok, 1);
+        resized.check_result();
+        ok = resized_phased.randomize();
+        `checkd(ok, 1);
+        resized_phased.check_result();
+      end
     end
     $write("*-* All Finished *-*\n");
     $finish;
