@@ -1296,13 +1296,12 @@ inline WDataOutP VL_MUL_W(int words, WDataOutP owp, WDataInP const lwp,
                           WDataInP const rwp) VL_MT_SAFE {
     for (int i = 0; i < words; ++i) owp[i] = 0;
     for (int lword = 0; lword < words; ++lword) {
-        for (int rword = 0; rword < words; ++rword) {
-            QData mul = static_cast<QData>(lwp[lword]) * static_cast<QData>(rwp[rword]);
-            for (int qword = lword + rword; qword < words; ++qword) {
-                mul += static_cast<QData>(owp[qword]);
-                owp[qword] = (mul & 0xffffffffULL);
-                mul = (mul >> 32ULL) & 0xffffffffULL;
-            }
+        QData carry = 0;
+        for (int rword = 0; rword < words - lword; ++rword) {
+            const int qword = lword + rword;
+            const QData mul = static_cast<QData>(lwp[lword]) * rwp[rword] + owp[qword] + carry;
+            owp[qword] = static_cast<IData>(mul);
+            carry = mul >> VL_EDATASIZE;
         }
     }
     // Last output word is dirty
