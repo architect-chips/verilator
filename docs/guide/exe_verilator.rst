@@ -1906,6 +1906,16 @@ Summary:
    It operates at the module maximum level, so if a module's cells are A.B.X and A.X, the
    a --public-depth 3 must be used to make module X public, and both A.B.X and A.X will be public.
 
+.. option:: --public-flat-rd
+
+   Experimental, for internal use only.
+
+   Declares the same variables, ports, and wires as :vlopt:`--public-flat-rw`
+   public for reading, as if they had ``/*verilator public_flat_rd*/``
+   metacomments. Explicit ``public_flat_rw`` declarations remain writable.
+   If both global options are specified, :vlopt:`--public-flat-rw` takes
+   precedence. This option does not permit writes to internal read-only signals.
+
 .. option:: --public-flat-rw
 
    Declares all variables, ports, and wires public as if they had

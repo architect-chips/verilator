@@ -324,6 +324,7 @@ private:
     bool m_profPgo = false;         // main switch: --prof-pgo
     bool m_protectIds = false;      // main switch: --protect-ids
     bool m_public = false;          // main switch: --public
+    bool m_publicFlatRD = false;    // main switch: --public-flat-rd
     bool m_publicFlatRW = false;    // main switch: --public-flat-rw
     bool m_publicIgnore = false;    // main switch: --public-ignore
     bool m_publicParams = false;    // main switch: --public-params
@@ -664,9 +665,12 @@ public:
     bool allPublic() const { return m_public; }
     bool publicParams() const { return m_publicParams; }
     bool publicOff() const { return m_publicIgnore; }
+    bool publicFlatRD() const { return m_publicFlatRD; }
     bool publicFlatRW() const { return m_publicFlatRW; }
     int publicDepth() const { return m_publicDepth; }
-    bool anyPublicFlat() const { return m_publicParams || m_publicFlatRW || m_publicDepth; }
+    bool anyPublicFlat() const {
+        return m_publicParams || m_publicFlatRD || m_publicFlatRW || m_publicDepth;
+    }
     bool lintOnly() const VL_MT_SAFE { return m_lintOnly; }
     bool ignc() const { return m_ignc; }
     bool quietBuild() const VL_MT_SAFE { return m_quietBuild; }

@@ -531,6 +531,7 @@ class LinkParseVisitor final : public VNVisitor {
         // The function return variable is not user visible
         if (v3Global.opt.anyPublicFlat() && nodep->varType().isVPIAccessible()
             && !nodep->isFuncReturn()) {
+            if (v3Global.opt.publicFlatRD()) nodep->sigUserRdPublic(true);
             if (v3Global.opt.publicFlatRW()) {
                 nodep->sigUserRWPublic(true);
             } else if (v3Global.opt.publicParams() && nodep->isParam()) {
