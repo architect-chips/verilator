@@ -1051,9 +1051,10 @@ void VlRandomizer::emitDefines(std::ostream& os) const {
 }
 
 void VlRandomizer::emitDeclares(std::ostream& os, bool pinCurrent) const {
+    std::shared_ptr<const ArrayInfoMap> arrVarsp;
     for (const auto& var : m_vars) {
         if (var.second->dimension() > 0) {
-            auto arrVarsp = std::make_shared<const ArrayInfoMap>(m_arr_vars);
+            if (!arrVarsp) arrVarsp = std::make_shared<const ArrayInfoMap>(m_arr_vars);
             var.second->setArrayInfo(arrVarsp);
         }
         os << "(declare-fun " << var.first << " () ";
@@ -1202,13 +1203,14 @@ bool VlRandomizer::unigen2(VlRNG& rngr, VlSolverSession& sess,
 }
 
 void VlRandomizer::writeBackWitness(const Witness& witness) {
+    std::shared_ptr<const ArrayInfoMap> arrVarsp;
     for (const auto& varEntry : witness) {
         const auto& varp = m_vars.at(varEntry.first);
         for (const auto& elemEntry : varEntry.second) {
             if (varp->dimension() > 0) {
                 // set() needs current array info, and a witness from the
                 // cached batch skips the solver, so nothing else sets it.
-                auto arrVarsp = std::make_shared<const ArrayInfoMap>(m_arr_vars);
+                if (!arrVarsp) arrVarsp = std::make_shared<const ArrayInfoMap>(m_arr_vars);
                 varp->setArrayInfo(arrVarsp);
                 std::ostringstream idxStream;
                 idxStream << "#x" << std::hex << std::setw(8) << std::setfill('0')
@@ -1625,9 +1627,10 @@ bool VlRandomizer::applyModel(VlSolverSession& sess) VL_REQUIRES(sess.m_mutex) {
     std::iostream& os = sess.os();
     size_t requested = 0;
     std::stringstream getValueStr;
+    std::shared_ptr<const ArrayInfoMap> arrVarsp;
     for (const auto& var : m_vars) {
         if (var.second->dimension() > 0) {
-            auto arrVarsp = std::make_shared<const ArrayInfoMap>(m_arr_vars);
+            if (!arrVarsp) arrVarsp = std::make_shared<const ArrayInfoMap>(m_arr_vars);
             var.second->setArrayInfo(arrVarsp);
             requested += var.second->countMatchingElements(m_arr_vars, var.second->name());
         } else {
@@ -1951,11 +1954,12 @@ bool VlRandomizer::solvePhaseValues(VlSolverSession& sess, VlRNG& rngr,
     VL_REQUIRES(sess.m_mutex) {
     std::iostream& os = sess.os();
     const auto emitGetValueCmd = [&]() {
+        std::shared_ptr<const ArrayInfoMap> arrVarsp;
         os << "(get-value (";
         for (const auto& varName : layerVars) {
             const auto it = m_vars.find(varName);
             if (it->second->dimension() > 0) {
-                auto arrVarsp = std::make_shared<const ArrayInfoMap>(m_arr_vars);
+                if (!arrVarsp) arrVarsp = std::make_shared<const ArrayInfoMap>(m_arr_vars);
                 it->second->setArrayInfo(arrVarsp);
                 // Enumerable arrays: query each element for a QF_ABV-safe pin.
                 if (it->second->hasMatchingElements(m_arr_vars, it->second->name())) {
