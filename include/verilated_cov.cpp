@@ -31,7 +31,9 @@
 #include <deque>
 #include <fstream>
 #include <map>
+#include <unordered_map>
 #include <utility>
+#include <vector>
 
 //=============================================================================
 // VerilatedCovConst
@@ -104,15 +106,15 @@ public:
 class VerilatedCovImp final : public VerilatedCovContext {
 private:
     // TYPES
-    using ValueIndexMap = std::map<const std::string, int>;
-    using IndexValueMap = std::map<int, std::string>;
+    using ValueIndexMap = std::unordered_map<std::string, int>;
+    using IndexValueVector = std::vector<std::string>;
     using ItemList = std::deque<VerilatedCovImpItem*>;
 
     // MEMBERS
     VerilatedContext* const m_contextp;  // Context VerilatedCovImp is pointed-to by
     mutable VerilatedMutex m_mutex;  // Protects all members
     ValueIndexMap m_valueIndexes VL_GUARDED_BY(m_mutex);  // Unique arbitrary value for values
-    IndexValueMap m_indexValues VL_GUARDED_BY(m_mutex);  // Unique arbitrary value for keys
+    IndexValueVector m_indexValues VL_GUARDED_BY(m_mutex);  // Values indexed by interned ID
     ItemList m_items VL_GUARDED_BY(m_mutex);  // List of all items
     int m_nextIndex VL_GUARDED_BY(m_mutex)
         = (VerilatedCovConst::KEY_UNDEF + 1);  // Next insert value
@@ -125,7 +127,8 @@ private:
 public:
     // CONSTRUCTORS
     explicit VerilatedCovImp(VerilatedContext* contextp)
-        : m_contextp{contextp} {}
+        : m_contextp{contextp}
+        , m_indexValues{VerilatedCovConst::KEY_UNDEF + 2} {}
     VL_UNCOPYABLE(VerilatedCovImp);
 
 protected:
@@ -140,7 +143,8 @@ private:
         ++m_nextIndex;
         assert(m_nextIndex > 0);  // Didn't rollover
         m_valueIndexes.emplace(value, m_nextIndex);
-        m_indexValues.emplace(m_nextIndex, value);
+        assert(static_cast<size_t>(m_nextIndex) == m_indexValues.size());
+        m_indexValues.emplace_back(value);
         return m_nextIndex;
     }
     static bool legalKey(const std::string& key) VL_PURE {
@@ -236,7 +240,7 @@ private:
     void clearGuts() VL_REQUIRES(m_mutex) {
         for (const auto& itemp : m_items) VL_DO_DANGLING(delete itemp, itemp);
         m_items.clear();
-        m_indexValues.clear();
+        m_indexValues.resize(VerilatedCovConst::KEY_UNDEF + 2);
         m_valueIndexes.clear();
         m_nextIndex = VerilatedCovConst::KEY_UNDEF + 1;
     }
