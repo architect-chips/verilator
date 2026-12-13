@@ -285,6 +285,25 @@ Summary:
    limitation that allow only one precompiled header per compilation.
    Use this instead of ::vlopt:`-CFLAGS` with `-include <header-path>`.
 
+.. option:: --compiler-limit-optimizations <nodes>
+
+   Experimental, for internal use only. Limit expensive C++ compiler
+   optimizations on generated internal functions with more than the specified
+   number of AST nodes. Defaults to 0, which disables the hint. A positive
+   threshold applies only to ordinary loose functions; coroutines, constructors,
+   destructors, public entry points, and foreign function interfaces are excluded.
+
+   Currently, the hint disables GCC's tree PRE, code hoisting, and global common
+   subexpression elimination passes only with GCC 15.2 and size optimization
+   enabled. This hint has been tested with ``-Os``. It expands to nothing for
+   other compilers, GCC versions, or optimization modes. Global
+   compiler flags and functions below the threshold retain their normal
+   optimization settings.
+
+   This may reduce compilation time for very large functions, at the cost of
+   different generated machine code or slower simulation. Validate simulation
+   correctness and performance for the design before adopting a threshold.
+
 .. option:: --constraint-array-limit <size>
 
    Specifies the maximum array size for which array reduction methods

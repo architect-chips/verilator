@@ -361,6 +361,7 @@ private:
     bool m_xInitialEdge = false;    // main switch: --x-initial-edge
 
     int         m_buildJobs = -1;    // main switch: --build-jobs, -j
+    int         m_compilerLimitOptimizations = 0;  // main switch: --compiler-limit-optimizations
     int         m_coverageExprMax = 32;    // main switch: --coverage-expr-max
     VFsmExpandType m_coverageFsmExpand;  // main switch: --coverage-fsm-expand <mode>
     int         m_coverageFsmMaxArcs = 4096;  // main switch: --coverage-fsm-max-arcs
@@ -686,6 +687,7 @@ public:
     bool topIfacesSupported() const { return lintOnly() && !hierarchical(); }
 
     int buildJobs() const VL_MT_SAFE { return m_buildJobs; }
+    int compilerLimitOptimizations() const { return m_compilerLimitOptimizations; }
     int convergeLimit() const { return m_convergeLimit; }
     int coverageExprMax() const { return m_coverageExprMax; }
     uint32_t coverageMaxBins() const { return m_coverageMaxBins; }
