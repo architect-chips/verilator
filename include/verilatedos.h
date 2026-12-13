@@ -72,6 +72,15 @@
 # define VL_PREFETCH_RW(p) __builtin_prefetch((p), 1)
 #endif
 
+// Limit costly passes only on the compiler and size-optimization mode qualified for this hint.
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ == 15 && __GNUC_MINOR__ == 2 \
+    && defined(__OPTIMIZE_SIZE__)
+# define VL_ATTR_LIMIT_OPTIMIZATIONS \
+    __attribute__((optimize("no-tree-pre", "no-code-hoisting", "no-gcse")))
+#else
+# define VL_ATTR_LIMIT_OPTIMIZATIONS
+#endif
+
 #if defined(__clang__) && defined(__has_feature)
 # if __has_feature(thread_sanitizer)  // Cannot be part of above &&; upsets gcc
 #  define VL_ATTR_NO_SANITIZE_THREAD __attribute__((no_sanitize("thread")))

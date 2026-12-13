@@ -1376,6 +1376,17 @@ void V3Options::parseOptsList(FileLine* fl, const string& optdir, int argc,
         }
     });
     DECL_OPTION("-compiler-include", CbVal, callStrSetter(&V3Options::addCompilerIncludes));
+    DECL_OPTION("-compiler-limit-optimizations", CbVal, [this, fl](const char* valp) {
+        char* endp = nullptr;
+        const long long value = std::strtoll(valp, &endp, 10);
+        if (endp == valp || *endp || value < 0 || value > std::numeric_limits<int>::max()) {
+            fl->v3error("--compiler-limit-optimizations requires a non-negative integer up to "
+                        << std::numeric_limits<int>::max() << ", but '" << valp
+                        << "' was passed.");
+        } else {
+            m_compilerLimitOptimizations = static_cast<int>(value);
+        }
+    });
     DECL_OPTION("-converge-limit", Set, &m_convergeLimit);
     DECL_OPTION("-coverage", CbOnOff, [this](bool flag) { coverage(flag); });
     DECL_OPTION("-coverage-branch", OnOff, &m_coverageBranch);

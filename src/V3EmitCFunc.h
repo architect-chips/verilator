@@ -448,6 +448,14 @@ public:
         puts("\n");
         m_lazyDecls.emit(nodep);
         if (nodep->ifdef() != "") putns(nodep, "#ifdef " + nodep->ifdef() + "\n");
+        const int optimizationLimit = v3Global.opt.compilerLimitOptimizations();
+        if (optimizationLimit > 0 && nodep->isLoose() && !nodep->funcPublic()
+            && !nodep->entryPoint() && !nodep->isCoroutine() && !nodep->isConstructor()
+            && !nodep->isDestructor() && !nodep->dpiImportPrototype() && !nodep->dpiImportWrapper()
+            && !nodep->dpiExportDispatcher() && !nodep->dpiExportImpl()
+            && !nodep->dpiCDeclOverride() && nodep->isLargerThan(optimizationLimit)) {
+            putns(nodep, "VL_ATTR_LIMIT_OPTIMIZATIONS ");
+        }
         emitCFuncHeader(nodep, m_modp, /* withScope: */ true);
 
         puts(" {\n");
